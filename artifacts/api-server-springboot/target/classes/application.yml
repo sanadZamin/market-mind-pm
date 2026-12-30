@@ -83,5 +83,12 @@ pm:
     cron: ${PM_DELAYED_TASK_DIGEST_CRON:0 0 0 * * *}
     zone: ${PM_DELAYED_TASK_DIGEST_ZONE:UTC}
 
+  # Weekday progress / task-status report emailed to every user with an address.
+  daily-progress-report:
+    enabled: ${PM_DAILY_PROGRESS_REPORT_ENABLED:true}
+    # Default: weekdays at 08:00 (set PM_DAILY_PROGRESS_REPORT_ZONE to your deployment timezone).
+    cron: ${PM_DAILY_PROGRESS_REPORT_CRON:0 8 * * 1-5}
+    zone: ${PM_DAILY_PROGRESS_REPORT_ZONE:UTC}
+
 
 

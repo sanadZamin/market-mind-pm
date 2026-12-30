@@ -5,6 +5,7 @@ Market Mind PM is a project management workspace with:
 - project reporting/export
 - Excel import with optional LLM-assisted mapping
 - team update email notifications
+- weekday progress and task-status report emails
 
 ## Monorepo Structure
 
@@ -78,6 +79,10 @@ Email notifications:
 - `PM_TOOL_BASE_URL` — public SPA base for email links (e.g. `https://market-mind.com/pm`). Same resolution: `PUBLIC_APP_URL` or `FRONTEND_URL` if `PM_TOOL_BASE_URL` is unset (Express and Spring).
 - `EMAIL_LOGO_PATH` (optional local path)
 - `EMAIL_LOGO_URL` (optional fallback URL)
+
+Scheduled emails (Spring Boot API):
+- Daily delayed-task digest: `PM_DELAYED_TASK_DIGEST_ENABLED` (default `true`), `PM_DELAYED_TASK_DIGEST_CRON` (default midnight), `PM_DELAYED_TASK_DIGEST_ZONE` (default `UTC`)
+- Weekday progress report: `PM_DAILY_PROGRESS_REPORT_ENABLED` (default `true`), `PM_DAILY_PROGRESS_REPORT_CRON` (default `0 8 * * 1-5`, weekdays at 08:00), `PM_DAILY_PROGRESS_REPORT_ZONE` (default `UTC`). Sends overall progress, per-project status, overdue tasks, and tasks due in the next 7 days to every user with an email. Requires `EMAIL_ENABLED=true` and working SMTP.
 
 AI features (description rephrase + Excel import mapping):
 - `OPENAI_API_KEY` (required for AI features)

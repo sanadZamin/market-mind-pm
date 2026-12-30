@@ -46,6 +46,107 @@ public class TeamUpdateEmailService {
     this.jdbcTemplate = jdbcTemplate;
   }
 
+  /** Logo markup for HTML emails: CID attachment, remote URL, or empty. */
+  public String logoImgTag() {
+    if (loadLogoBytes() != null) {
+      return "<img alt=\"Market Mind\" src=\"cid:market-mind-logo\" style=\"width:120px;height:auto;\"/>";
+    }
+    if (emailLogoUrl != null && !emailLogoUrl.isBlank()) {
+      return "<img alt=\"Market Mind\" src=\"" + escapeHtmlAttr(emailLogoUrl) + "\" style=\"width:120px;height:auto;\"/>";
+    }
+    return "";
+  }
+
+  /**
+   * Sends a pre-built HTML/text email to every user with an email address.
+   * Used by scheduled reports that are not tied to a single actor.
+   */
+  public void sendHtmlToAllUsers(String subject, String html, String text) {
+    if (!emailEnabled) {
+      log.debug("Broadcast email skipped (email.enabled=false): subject={}", subject);
+      return;
+    }
+
+    JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+    if (mailSender == null) {
+      log.warn(
+          "Broadcast email skipped (no JavaMailSender): subject={}. Set SMTP_HOST (e.g. smtp.resend.com) and mail credentials.",
+          subject
+      );
+      return;
+    }
+
+    String fromAddress = emailFrom == null ? "" : emailFrom.trim();
+    if (fromAddress.isEmpty()) {
+      log.warn(
+          "Broadcast email skipped (EMAIL_FROM is blank): subject={}. "
+              + "Set EMAIL_FROM to a valid RFC 5322 address on your verified sending domain (e.g. Resend).",
+          subject
+      );
+      return;
+    }
+
+    List<String> rawRecipients = jdbcTemplate.queryForList(
+        "select email from users where email is not null and email <> ''",
+        String.class
+    );
+    List<String> recipientEmails = dedupeRecipientEmails(rawRecipients);
+    if (recipientEmails.isEmpty()) {
+      log.warn("Broadcast email skipped (no recipient emails in users table): subject={}", subject);
+      return;
+    }
+
+    byte[] logoBytes = loadLogoBytes();
+    boolean hasCidLogo = logoBytes != null && logoBytes.length > 0
+        && html != null && html.contains("cid:market-mind-logo");
+
+    try {
+      if (emailDebug) {
+        log.info(
+            "Broadcast email attempt: subject={} from={} recipientCount={} recipients={}",
+            subject,
+            fromAddress,
+            recipientEmails.size(),
+            recipientEmails
+        );
+      } else {
+        log.info(
+            "Broadcast email attempt: subject={} from={} recipientCount={}",
+            subject,
+            fromAddress,
+            recipientEmails.size()
+        );
+      }
+
+      MimeMessage message = mailSender.createMimeMessage();
+      MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+      helper.setFrom(fromAddress);
+      for (String to : recipientEmails) helper.addTo(to);
+      helper.setSubject(subject);
+      helper.setText(text == null ? "" : text, html == null ? "" : html);
+      if (hasCidLogo) {
+        helper.addInline("market-mind-logo", new ByteArrayResource(logoBytes), "image/png");
+      }
+      mailSender.send(message);
+      log.info("Broadcast email sent: subject={} recipientCount={}", subject, recipientEmails.size());
+    } catch (Exception e) {
+      log.error(
+          "Broadcast email failed: subject={} from={} recipientCount={}",
+          subject,
+          fromAddress,
+          recipientEmails.size(),
+          e
+      );
+      if (e instanceof MailAuthenticationException) {
+        log.warn(
+            "SMTP authentication failed. For Resend SMTP the username must be exactly \"resend\" (not your email); "
+                + "password is your API key (SMTP_PASS or RESEND_API_KEY). "
+                + "See https://resend.com/docs/send-with-smtp"
+        );
+      }
+    }
+  }
+
   public void sendTeamUpdateEmail(
       int actorUserId,
       String subject,
@@ -123,23 +224,9 @@ public class TeamUpdateEmailService {
     }
 
     String logoCid = "market-mind-logo";
-    byte[] logoBytes = null;
-    if (emailLogoPath != null && !emailLogoPath.isBlank()) {
-      try {
-        logoBytes = Files.readAllBytes(java.nio.file.Paths.get(emailLogoPath));
-      } catch (Exception ignored) {
-        logoBytes = null;
-      }
-    }
+    byte[] logoBytes = loadLogoBytes();
     boolean hasCidLogo = logoBytes != null && logoBytes.length > 0;
-    String logoImgTag;
-    if (hasCidLogo) {
-      logoImgTag = "<img alt=\"Market Mind\" src=\"cid:" + logoCid + "\" style=\"width:120px;height:auto;\"/>";
-    } else if (emailLogoUrl != null && !emailLogoUrl.isBlank()) {
-      logoImgTag = "<img alt=\"Market Mind\" src=\"" + escapeHtmlAttr(emailLogoUrl) + "\" style=\"width:120px;height:auto;\"/>";
-    } else {
-      logoImgTag = "";
-    }
+    String logoImgTag = logoImgTag();
 
     String actionButtonHtml = "";
     if (actionUrl != null && !actionUrl.isBlank()) {
@@ -240,6 +327,16 @@ public class TeamUpdateEmailService {
       byLower.putIfAbsent(trimmed.toLowerCase(Locale.ROOT), trimmed);
     }
     return new ArrayList<>(byLower.values());
+  }
+
+  private byte[] loadLogoBytes() {
+    if (emailLogoPath == null || emailLogoPath.isBlank()) return null;
+    try {
+      byte[] bytes = Files.readAllBytes(java.nio.file.Paths.get(emailLogoPath));
+      return bytes.length > 0 ? bytes : null;
+    } catch (Exception ignored) {
+      return null;
+    }
   }
 
   private static String escapeHtml(String value) {

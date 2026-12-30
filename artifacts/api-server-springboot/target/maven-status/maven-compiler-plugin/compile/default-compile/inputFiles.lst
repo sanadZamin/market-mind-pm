@@ -32,6 +32,8 @@
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/repository/ProjectRepository.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/repository/TaskRepository.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/repository/UserRepository.java
+/Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/DailyProgressReport.java
+/Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/DailyProgressReportScheduler.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/DelayedTaskDigestScheduler.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/OpenAiClient.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/TaskChangeDetector.java
@@ -40,3 +42,4 @@
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/TeamUpdateEmailDedupeService.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/service/TeamUpdateEmailService.java
 /Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/util/IsoTimestamps.java
+/Users/sanadamin/CursorProjects/market-mind-pm/artifacts/api-server-springboot/src/main/java/com/marketmind/pmapi/util/TaskDueDates.java

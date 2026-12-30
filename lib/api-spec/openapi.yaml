@@ -14,7 +14,7 @@ info:
 
     **Authentication:** Most routes require `Authorization: Bearer <token>` from `POST /auth/login` or `POST /auth/register`.
 
-    **Not HTTP:** A scheduled job sends a daily **delayed tasks digest** email (config: `pm.delayed-task-digest.*` / `PM_DELAYED_TASK_DIGEST_*`). There is no REST endpoint for that digest.
+    **Not HTTP:** Scheduled jobs send a daily **delayed tasks digest** email (config: `pm.delayed-task-digest.*` / `PM_DELAYED_TASK_DIGEST_*`) and a weekday **progress / task-status report** (config: `pm.daily-progress-report.*` / `PM_DAILY_PROGRESS_REPORT_*`). There are no REST endpoints for those emails.
 
     **Health probes:** Actuator routes are documented under `paths` (`/actuator/health`, `/actuator/health/liveness`). No Bearer token required.
 servers:
