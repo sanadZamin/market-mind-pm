@@ -82,7 +82,7 @@ Email notifications:
 
 Scheduled emails (Spring Boot API):
 - Daily delayed-task digest: `PM_DELAYED_TASK_DIGEST_ENABLED` (default `true`), `PM_DELAYED_TASK_DIGEST_CRON` (default midnight), `PM_DELAYED_TASK_DIGEST_ZONE` (default `UTC`)
-- Weekday progress report: `PM_DAILY_PROGRESS_REPORT_ENABLED` (default `true`), `PM_DAILY_PROGRESS_REPORT_CRON` (default `0 8 * * 1-5`, weekdays at 08:00), `PM_DAILY_PROGRESS_REPORT_ZONE` (default `UTC`). Sends overall progress, per-project status, overdue tasks, and tasks due in the next 7 days to every user with an email. Requires `EMAIL_ENABLED=true` and working SMTP.
+- Weekday progress report: `PM_DAILY_PROGRESS_REPORT_ENABLED` (default `true`), `PM_DAILY_PROGRESS_REPORT_CRON` (default `0 0 8 * * 1-5`, weekdays at 08:00; Spring cron uses 6 fields including seconds), `PM_DAILY_PROGRESS_REPORT_ZONE` (default `UTC`). Sends overall progress, per-project status, overdue tasks, and tasks due in the next 7 days to every user with an email. Requires `EMAIL_ENABLED=true` and working SMTP.
 
 AI features (description rephrase + Excel import mapping):
 - `OPENAI_API_KEY` (required for AI features)

@@ -43,7 +43,7 @@ public class DailyProgressReportScheduler {
    * - pm.daily-progress-report.zone
    */
   @Scheduled(
-      cron = "${pm.daily-progress-report.cron:0 8 * * 1-5}",
+      cron = "${pm.daily-progress-report.cron:0 0 8 * * 1-5}",
       zone = "${pm.daily-progress-report.zone:UTC}"
   )
   public void sendDailyProgressReport() {
